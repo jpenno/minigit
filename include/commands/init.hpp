@@ -5,5 +5,5 @@
 #include <string>
 
 namespace cmd {
-std::expected<void, std::string> init(std::filesystem::path path);
+std::expected<void, std::string> init(const std::filesystem::path &path);
 }

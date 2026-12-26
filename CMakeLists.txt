@@ -1,14 +1,16 @@
+
 cmake_minimum_required(VERSION 3.25)
 
-project(cli_todo
+project(minigit
     VERSION 0.1.0
-    DESCRIPTION "A command-line todo application"
+    DESCRIPTION "A Git implementation written in C++23"
     LANGUAGES CXX
 )
 
 include(FetchContent)
 include(CTest)
 
+# C++ configuration
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -28,7 +30,13 @@ option(
     OFF
 )
 
-# Compiler options
+option(
+    ENABLE_CLANG_TIDY
+    "Enable clang-tidy"
+    OFF
+)
+
+# Shared compiler options
 add_library(project_options INTERFACE)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
@@ -68,38 +76,42 @@ if(ENABLE_SANITIZERS)
     endif()
 endif()
 
-# Shared application library
-add_library(${PROJECT_NAME}_lib
+# clang-tidy
+if(ENABLE_CLANG_TIDY)
+    find_program(CLANG_TIDY clang-tidy REQUIRED)
+
+    set(CMAKE_CXX_CLANG_TIDY
+        "${CLANG_TIDY}"
+    )
+endif()
+
+# Minigit library
+add_library(minigit_lib
     src/commands/init.cpp
 )
 
-target_include_directories(${PROJECT_NAME}_lib
+target_include_directories(minigit_lib
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(${PROJECT_NAME}_lib
+target_link_libraries(minigit_lib
     PUBLIC
         project_options
 )
 
-# CLI application
-add_executable(${PROJECT_NAME}
+# Minigit executable
+add_executable(minigit
     src/main.cpp
 )
 
-target_link_libraries(${PROJECT_NAME}
+target_link_libraries(minigit
     PRIVATE
-        ${PROJECT_NAME}_lib
+        minigit_lib
+        project_options
 )
 
-# Generate CLI run path
-file(GENERATE
-    OUTPUT "${CMAKE_BINARY_DIR}/run-path.txt"
-    CONTENT "$<TARGET_FILE:${PROJECT_NAME}>\n"
-)
-
-# Tests
+# Testing
 if(BUILD_TESTING)
     FetchContent_Declare(
         Catch2
@@ -110,20 +122,19 @@ if(BUILD_TESTING)
 
     FetchContent_MakeAvailable(Catch2)
 
-    add_executable(${PROJECT_NAME}_tests
+    add_executable(minigit_tests
         tests/init_test.cpp
     )
 
-    target_link_libraries(${PROJECT_NAME}_tests
+    target_link_libraries(minigit_tests
         PRIVATE
-            ${PROJECT_NAME}_lib
+            minigit_lib
             Catch2::Catch2WithMain
+            project_options
     )
 
     include(Catch)
 
-    catch_discover_tests(
-        ${PROJECT_NAME}_tests
-        EXTRA_ARGS --verbosity high
-    )
+    catch_discover_tests(minigit_tests)
 endif()
+

@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 #include <print>
 
@@ -14,7 +15,7 @@ int main(int argc, char *argv[]) {
 
     if (command == "init") {
         std::cout << "Initialising repository...\n";
-        const auto result = cmd::init("minigit-testing");
+        const auto result = cmd::init(std::filesystem::current_path());
         if (!result) {
             std::println(stderr, "Error: {}", result.error());
             return EXIT_FAILURE;
