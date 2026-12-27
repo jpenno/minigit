@@ -37,8 +37,8 @@
   '';
 
   scripts.tests.exec = ''
-    cmake --build --preset debug
-    ./build/debug/cli_todo_tests --reporter console --verbosity high
+    build
+    ./build/debug/minigit_tests --reporter console --verbosity high
   '';
 
   scripts.configure-asan.exec = ''

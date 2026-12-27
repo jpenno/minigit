@@ -1,4 +1,5 @@
 #include "commands/init.hpp"
+#include "utility.hpp"
 
 #include <filesystem>
 #include <format>
@@ -20,44 +21,39 @@ std::expected<void, std::string> init(const fs::path &path) {
         return std::unexpected(error_code.message());
     }
 
-    TempDirectoryGuard guard{temp};
-
     // Clean up an old temporary directory, if present.
     fs::remove_all(temp, error_code);
     if (error_code) {
         return std::unexpected(error_code.message());
     }
 
+    TempDirectoryGuard guard{temp};
+
     fs::create_directories(temp, error_code);
     if (error_code) {
         return std::unexpected(error_code.message());
     }
 
-    const fs::path objects{"objects"};
-    fs::create_directory(temp / objects, error_code);
+    fs::create_directories(temp / "objects", error_code);
     if (error_code) {
         return std::unexpected(error_code.message());
     }
 
-    const fs::path refs{"refs"};
-    fs::create_directory(temp / refs, error_code);
-    if (error_code) {
-        return std::unexpected(error_code.message());
-    }
-
-    const fs::path heads{"heads"};
-    fs::create_directory(temp / refs / heads, error_code);
+    fs::create_directories(temp / "refs" / "heads", error_code);
     if (error_code) {
         return std::unexpected(error_code.message());
     }
 
     const fs::path head = temp / "HEAD";
     std::ofstream output{head};
+
     if (!output) {
         return std::unexpected(std::format("failed to create file: {}", head.string()));
     }
 
-    output << "ref: refs/heads/main";
+    output << "ref: refs/heads/main\n";
+    output.close();
+
     if (!output) {
         return std::unexpected(std::format("failed to write to file: {}", head.string()));
     }
